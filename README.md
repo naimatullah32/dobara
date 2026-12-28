@@ -7,7 +7,7 @@
 
 Your software sends an invoice to FBR. FBR accepts it, but the internet drops before the answer comes back. The software thinks it failed and sends it again. Now FBR has two invoices for one sale, and you owe the sales tax twice.
 
-Your software shows one invoice, so nobody notices. FBR's API has [no way to look up sent invoices](https://download1.fbr.gov.pk/Docs/20257301172130815TechnicalDocumentationforDIAPIV1.12.pdf) and nothing in it stops a second copy. You have 72 hours to cancel the extra one yourself. After that you need the Commissioner's approval.
+Your software shows one invoice, so nobody notices. FBR's API has [no way to look up sent invoices](https://download1.fbr.gov.pk/Docs/20257301172130815TechnicalDocumentationforDIAPIV1.12.pdf) and describes nothing that stops a second copy. [PRAL's user manual](https://dicrm.pral.com.pk/assets/docs/Manuals/Digital%20Invoicing%20User%20Manual%20-%20v1.6.pdf) (v1.6, section 4.2) tells you to submit the invoice again after a lost connection, without a warning to check first. You have 72 hours to cancel the extra one yourself. After that you need the Commissioner's approval.
 
 ## Check your invoices
 
@@ -90,8 +90,8 @@ I tested it on six made-up lists of about 6,000 invoices each, with doubles and 
 
 - **Walk-in customers.** Fifty people can buy the same burger in one day. The lists can show that there is one too many, but not which one.
 - **Cancel for you.** FBR's API has no way to do that. You do it in FBR's portal. Look at the invoice there first, and check which copy your customer has.
-- **Know every rule.** It counts 72 hours, or to the end of the month if that is sooner. The 72 hours are from [Sales Tax General Order 01 of 2026](https://download1.fbr.gov.pk/Docs/2026331133557466STGO01of2026.pdf). The month end is [reported from PRAL's manual](https://einvoicing.faubix.com/blog/correcting-cancelling-fbr-invoice), which also names other limits.
-- **Read every file.** It reads `.xlsx` and `.csv`, and finds the columns by their headings. I had no real export from FBR to test with. If yours doesn't work, open an issue with only the heading row.
+- **Know every rule.** It counts 72 hours, or to the end of the month if that is sooner. The 72 hours are from [Sales Tax General Order 01 of 2026](https://download1.fbr.gov.pk/Docs/2026331133557466STGO01of2026.pdf). The month end is from [PRAL's manual](https://dicrm.pral.com.pk/assets/docs/Manuals/Digital%20Invoicing%20User%20Manual%20-%20v1.6.pdf). The manual has more limits that this tool does not check: all changes together may not pass 10% of last month's sales, and invoices already linked to Annexure-C can't be changed.
+- **Read every file.** It reads `.xlsx` and `.csv`, and finds the columns by their headings. It knows the table of the search page and the statuses from PRAL's manual, but I had no real export from FBR to test with. If yours doesn't work, open an issue with only the heading row.
 
 It has not been tested against the real FBR service. This is a tool and not tax advice, and it is not connected with FBR or PRAL.
 

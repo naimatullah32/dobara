@@ -102,6 +102,24 @@ test('reads .xlsx, with a title above the headings', () => {
   assert.deepEqual([r.doubles[0].extra.name, r.doubles[0].extra.date], ['A & B', '2026-12-10'])
 })
 
+test('the table of the search page in PRAL\'s manual: one amount, no sales tax, no buyer number', () => {
+  const line = (when, buyer, value) => `${number(when)}-1,Sale Invoice,10-Dec-2026,${buyer},${value},YES,Pending validation`
+  const fbr = strToU8(['FBR Invoice No.,Invoice Type,Invoice Date,Buyer,"Amount, PKR",Status,Claimed', line('2026-12-10T10:00:00', 'Company 8', 1180), line('2026-12-10T10:00:30', 'Company 8', 1180), line('2026-12-10T11:00:00', 'NA', 1000), line('2026-12-10T11:00:30', 'NA', 1000)].join('\n'))
+  const r = findDoubles({ fbr, now })
+  assert.deepEqual([levels(r), r.taxed, r.value], [['likely', 'maybe'], false, 118000])
+  const both = findDoubles({ fbr, mine: register('INV-1,2026-12-10,7654321,Company 8,1000,180', 'INV-2,2026-12-10,,Cash,847.46,152.54', 'INV-3,2026-12-10,,Cash,847.46,152.54'), now })
+  assert.deepEqual([levels(both), both.unknown, both.missing], [['sure'], [], []])
+})
+
+test('the statuses of PRAL\'s manual', () => {
+  const two = (status) => findDoubles({ fbr: strToU8(`${HEAD},Status\n${row('2026-12-10T10:00:00')},Valid\n${row('2026-12-10T10:00:20')},${status}`), mine: register('INV-1,2026-12-10,7654321,Al Noor,1000,180'), now })
+  assert.equal(two('Cancelled').doubles.length, 0)
+  for (const status of ['Edited', 'Partially Edited', 'Partially Cancelled', 'Partially Edited & Cancelled']) {
+    // FBR does not cancel edited items, so the untouched copy is the one to cancel.
+    assert.equal(two(status).doubles[0].extra.fbr, number('2026-12-10T10:00:00'), status)
+  }
+})
+
 test('says what is wrong with a file', () => {
   assert.throws(() => findDoubles({ fbr: strToU8('a,b\n1,2') }), /No headings found/)
   assert.throws(() => findDoubles({ fbr: register('INV-1,2026-12-10,7654321,Al Noor,1000,180') }), /No FBR invoice numbers/)

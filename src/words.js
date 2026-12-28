@@ -17,11 +17,11 @@ export const LEVEL = {
 }
 export const who = (i) => i.name || i.buyer || 'Buyer without a name'
 export const action = (d, now) =>
-  d.open ? `Cancel it yourself before ${moment(d.until)} (${left(d.until - now)} left).` : 'Too late to cancel yourself. It needs an application to the Commissioner in IRIS.'
+  d.extra.changed ? 'Part of it was edited or cancelled before, and FBR does not cancel edited items. Look at it in the portal.' : d.open ? `Cancel it yourself before ${moment(d.until)} (${left(d.until - now)} left).` : 'Too late to cancel yourself. It needs an application to the Commissioner in IRIS.'
 export { count }
-export function headline({ doubles, tax, total }) {
+export function headline({ doubles, tax, value, taxed, total }) {
   const real = doubles.filter((d) => d.level !== 'maybe').length
-  if (real) return `${count(real, 'invoice')} reached FBR twice, ${rupees(tax)} of sales tax too much`
+  if (real) return `${count(real, 'invoice')} reached FBR twice, ${taxed ? `${rupees(tax)} of sales tax` : `${rupees(value)} of sales`} too much`
   if (doubles.length) return `${count(doubles.length, 'pair')} to check`
   return `No doubles in ${count(total, 'invoice')}`
 }

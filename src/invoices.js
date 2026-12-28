@@ -13,8 +13,10 @@ const HEADINGS = [
   ['hs', /\bhs\b|^hs ?code/],
   ['quantity', /^(qty|quantity)/],
   ['tax', /^(total )?(sales tax|gst|st|output tax)( amount| applicable| payable| charged)?$|sales tax fed|fed in st/],
-  ['value', /exclu|^(taxable|sales?) (value|amount)$|^value( of (sales?|supply))?$|^(net )?amount$|^net value$/]
+  ['value', /exclu|^(taxable|sales?) (value|amount)$|^value( of (sales?|supply))?$|^(net |total |invoice )?amount( pkr)?$|^net value$/]
 ]
+// Names that stand for nobody in particular.
+const NOBODY = /^$|^(n ?a|nil|none|cash( sales?)?|counter( sales?)?|walk ?in.*|unregistered.*|general|customer|consumer)$/
 const FBR_NUMBER = /^([0-9A-Z]{7}|\d{13})DI(\d{13})(?:-\d+)?$/i
 const HOUR = 3600e3
 const PAKISTAN = 5 * HOUR // no daylight saving time
@@ -80,7 +82,7 @@ export function readInvoices(tables, { fbr = false } = {}) {
     rows.slice(0, 30).forEach((row, i) => {
       const found = columns(row)
       const score = Object.keys(found).length
-      if ('tax' in found && score >= 3 && score > (best?.score ?? 0)) best = { rows, i, found, score }
+      if (('tax' in found || ('value' in found && 'fbr' in found)) && score >= 3 && score > (best?.score ?? 0)) best = { rows, i, found, score }
     })
   )
   if (!best) throw new Error('No headings found. The file needs a row with headings such as Buyer NTN, Value of Sales and Sales Tax.')
@@ -107,7 +109,9 @@ export function readInvoices(tables, { fbr = false } = {}) {
     const has = acceptedAt(number)
     if (fbr ? !has : !own && !has && !get(row, 'buyer') && !get(row, 'name')) return
     if (!fbr && /^(grand )?total/i.test(String(row.find((x) => x !== '') ?? ''))) return
-    if (/cancel|delet|reject|invalid|fail/i.test(get(row, 'status'))) return void ignored++
+    const status = String(get(row, 'status'))
+    // PRAL's manual also has Partially Cancelled and Partially Edited & Cancelled. Those invoices still count.
+    if (/cancel|delet|reject|invalid|fail/i.test(status) && !/partial/i.test(status)) return void ignored++
     const base = has ? number.toUpperCase().replace(/-\d+$/, '') : ''
     const key = fbr ? base : own ? `own ${own}` : base || `row ${i}`
     if (!invoices.has(key)) {
@@ -119,7 +123,9 @@ export function readInvoices(tables, { fbr = false } = {}) {
         type: word(get(row, 'type')),
         buyer: buyerId(get(row, 'buyer')),
         name: String(get(row, 'name')).trim(),
-        unregistered: /^un/i.test(String(get(row, 'kind')).trim()),
+        // A buyer who can be told apart from others: by number, or by name if the file has no numbers.
+        known: !/^un/i.test(String(get(row, 'kind')).trim()) && ('buyer' in found ? Boolean(buyerId(get(row, 'buyer'))) : !NOBODY.test(word(get(row, 'name')))),
+        changed: false,
         value: 0,
         tax: 0,
         lines: [],
@@ -127,11 +133,12 @@ export function readInvoices(tables, { fbr = false } = {}) {
       })
     }
     const invoice = invoices.get(key)
+    if (/edit|partial/i.test(status)) invoice.changed = true
     const value = cents(amount(get(row, 'value')))
     const tax = cents(amount(get(row, 'tax')))
     invoice.value += value
     invoice.tax += tax
     invoice.lines.push([String(get(row, 'hs')).replace(/\D/g, ''), amount(get(row, 'quantity')), value, tax].join('/'))
   })
-  return { invoices: [...invoices.values()], ignored, columns: Object.keys(found) }
+  return { invoices: [...invoices.values()], ignored, taxed: 'tax' in found, columns: Object.keys(found) }
 }

@@ -41,7 +41,7 @@ function print(found, now, options) {
   let level
   for (const d of found.doubles.slice(0, 50)) {
     if (d.level !== level) console.log(`\n${LEVEL[(level = d.level)]}`)
-    console.log(`\n  ${who(d.extra)}, sales tax ${rupees(d.extra.tax)}`)
+    console.log(`\n  ${who(d.extra)}, ${found.taxed ? `sales tax ${rupees(d.extra.tax)}` : rupees(d.extra.value)}`)
     console.log(`    keep   ${d.keep.fbr}  ${when(d.keep.at)}`)
     console.log(`    extra  ${d.extra.fbr}  ${when(d.extra.at)}, ${span(d.gap)} ${d.extra.at < d.keep.at ? 'earlier' : 'later'}`)
     console.log(`    ${action(d, now)}`)
