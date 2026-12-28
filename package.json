@@ -1,0 +1,50 @@
+{
+  "name": "dobara",
+  "version": "0.1.0",
+  "description": "Finds sales that reached FBR's Digital Invoicing twice, and tests whether your software sends them twice. For Pakistan.",
+  "type": "module",
+  "bin": {
+    "dobara": "src/cli.js"
+  },
+  "exports": "./src/index.js",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test test/dobara.test.js",
+    "build": "esbuild docs/app-source.js --bundle --minify --format=iife --outfile=docs/app.js"
+  },
+  "keywords": [
+    "fbr",
+    "fbr-digital-invoicing",
+    "pakistan",
+    "pral",
+    "e-invoicing",
+    "sales-tax",
+    "duplicate-invoice",
+    "annexure-c",
+    "reconciliation",
+    "idempotency",
+    "iris",
+    "cli"
+  ],
+  "author": "Niamat Ullah (https://github.com/naimatullah32)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naimatullah32/dobara.git"
+  },
+  "homepage": "https://github.com/naimatullah32/dobara#readme",
+  "bugs": "https://github.com/naimatullah32/dobara/issues",
+  "dependencies": {
+    "fflate": "^0.8.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find duplicate FBR digital invoices. dobara</title>
+<meta name="description" content="Free tool that finds sales which reached FBR Digital Invoicing twice, and shows how long you can still cancel them. Your files stay on your computer.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; img-src 'self'">
+<link rel="icon" href="logo.svg">
+<style>
+:root { --paper: #fbfaf6; --card: #fff; --ink: #1d2433; --soft: #596175; --line: #d9d6cb; --blue: #20419a; --tint: #e9edf9; --red: #b3261e; --amber: #8a5a00; color-scheme: light }
+@media (prefers-color-scheme: dark) { :root { --paper: #14171f; --card: #1c212c; --ink: #e9ebf2; --soft: #a5acbf; --line: #363d4d; --blue: #9db4ff; --tint: #222b45; --red: #ff9a90; --amber: #f0c060; color-scheme: dark } }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.55 "Segoe UI", system-ui, sans-serif }
+main { max-width: 780px; margin: 0 auto; padding: 24px 16px 64px }
+nav { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 32px }
+nav button { font: inherit; font-size: 15px; padding: 8px 14px; border: 0; border-radius: 6px; background: none; color: var(--soft); cursor: pointer }
+nav button[aria-pressed=true] { background: var(--tint); color: var(--blue); font-weight: 600 }
+h1 { font-size: clamp(30px, 6vw, 46px); line-height: 1.12; letter-spacing: -.02em; margin: 0 0 14px; text-wrap: balance }
+h2 { font-size: 30px; line-height: 1.2; margin: 0 0 4px }
+h3 { font-size: 20px; margin: 32px 0 2px }
+p { margin: 0 0 14px; max-width: 64ch }
+.soft { color: var(--soft) }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 28px 0 14px }
+.box { position: relative; padding: 30px 20px; border: 2px dashed var(--line); border-radius: 10px; background: var(--card); cursor: pointer }
+.box:hover, .box.over { border-color: var(--blue); background: var(--tint) }
+.box:focus-within { outline: 3px solid var(--blue); outline-offset: 3px }
+.box strong { display: block; font-size: 18px }
+.box span { overflow-wrap: anywhere }
+.box input { position: absolute; opacity: 0; width: 1px; height: 1px }
+#result { margin-top: 36px }
+article { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 12px 0 }
+.who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; margin-bottom: 8px }
+.line { display: grid; grid-template-columns: 74px minmax(0, max-content) 1fr; gap: 0 14px; font-size: 15px; font-variant-numeric: tabular-nums }
+.line span:first-child { color: var(--soft) }
+code { font: 14px/1.7 ui-monospace, Consolas, monospace; overflow-wrap: anywhere }
+article p { margin: 10px 0 0; font-weight: 600 }
+.open { color: var(--amber) } .closed, .error { color: var(--red) } .error { font-weight: 600 }
+.button { background: var(--blue); color: var(--paper); font: inherit; font-weight: 600; padding: 11px 20px; border: 0; border-radius: 7px; cursor: pointer; margin: 8px 0 14px }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+a { color: var(--blue) }
+footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 15px }
+[hidden] { display: none !important }
+@media (max-width: 560px) { .line { grid-template-columns: 74px 1fr } .line span:last-child { grid-column: 2 } .line { margin-bottom: 6px } }
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="Language"><button data-language="en" aria-pressed="true">English</button><button data-language="ur" aria-pressed="false">Roman Urdu</button></nav>
+  <h1 data-t="title">Did the same sale reach FBR twice?</h1>
+  <p data-t="intro"></p>
+  <div class="boxes">
+    <label class="box" id="fbr-box"><input id="fbr" type="file" accept=".xlsx,.xlsm,.csv"><strong data-t="fbr"></strong><span class="soft" id="fbr-name" data-t="fbrHint"></span></label>
+    <label class="box" id="mine-box"><input id="mine" type="file" accept=".xlsx,.xlsm,.csv"><strong data-t="mine"></strong><span class="soft" id="mine-name" data-t="mineHint"></span></label>
+  </div>
+  <p class="soft" data-t="private"></p>
+  <p class="soft"><span data-t="example"></span> <a href="example-fbr.xlsx" download data-t="exampleFbr"></a>, <a href="example-register.xlsx" download data-t="exampleMine"></a></p>
+  <section id="result" aria-live="polite" hidden></section>
+  <footer class="soft">
+    <p data-t="note"></p>
+    <p><a href="https://github.com/naimatullah32/dobara" data-t="code"></a>, <span data-t="rest"></span> <span data-t="dev"></span></p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
